@@ -1,0 +1,246 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Custom APIs Configuration",
+  "description": "Schema for defining custom REST APIs that become MCP tools",
+  "type": "object",
+  "required": [
+    "version",
+    "apis"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Schema version"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description of this configuration"
+    },
+    "apis": {
+      "type": "array",
+      "description": "List of API definitions",
+      "items": {
+        "$ref": "#/definitions/api"
+      }
+    }
+  },
+  "definitions": {
+    "api": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "base_url",
+        "auth",
+        "endpoints"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Unique identifier (lowercase, underscores)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name"
+        },
+        "description": {
+          "type": "string",
+          "description": "API description"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether this API is enabled"
+        },
+        "base_url": {
+          "type": "string",
+          "description": "Base URL (can use {ENV_VAR} placeholders)"
+        },
+        "auth": {
+          "$ref": "#/definitions/auth"
+        },
+        "endpoints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/endpoint"
+          }
+        }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "none",
+            "bearer",
+            "basic",
+            "header",
+            "headers",
+            "api_key"
+          ],
+          "description": "Authentication type"
+        },
+        "token_env": {
+          "type": "string",
+          "description": "Environment variable for bearer token"
+        },
+        "username_env": {
+          "type": "string",
+          "description": "Environment variable for basic auth username"
+        },
+        "password_env": {
+          "type": "string",
+          "description": "Environment variable for basic auth password"
+        },
+        "header_name": {
+          "type": "string",
+          "description": "Header name for header auth"
+        },
+        "header_value_template": {
+          "type": "string",
+          "description": "Header value template with {ENV_VAR} placeholders"
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Multiple auth headers with {ENV_VAR} placeholders"
+        },
+        "api_key_param": {
+          "type": "string",
+          "description": "Query parameter name for API key"
+        },
+        "api_key_env": {
+          "type": "string",
+          "description": "Environment variable for API key"
+        }
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "method",
+        "path"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Unique endpoint identifier"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name for the MCP tool"
+        },
+        "description": {
+          "type": "string",
+          "description": "Tool description shown in MCP"
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ],
+          "description": "HTTP method"
+        },
+        "path": {
+          "type": "string",
+          "description": "URL path with {param} placeholders"
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/definitions/parameter"
+              }
+            },
+            "query": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/definitions/parameter"
+              }
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/definitions/parameter"
+              }
+            }
+          }
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Additional headers for this endpoint"
+        },
+        "sample_request": {
+          "type": "object",
+          "description": "Example request parameters"
+        },
+        "sample_response": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "integer"
+            },
+            "body": {}
+          },
+          "description": "Example response"
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean",
+            "array",
+            "object"
+          ],
+          "description": "Parameter type"
+        },
+        "required": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether parameter is required"
+        },
+        "default": {
+          "description": "Default value if not provided"
+        },
+        "description": {
+          "type": "string",
+          "description": "Parameter description"
+        },
+        "enum": {
+          "type": "array",
+          "description": "Allowed values"
+        }
+      }
+    }
+  }
+}

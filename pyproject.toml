@@ -1,0 +1,49 @@
+[project]
+name = "prodhelp"
+version = "0.1.0"
+description = "MCP Server for multi-tool observability query generation (New Relic, Splunk, kubectl)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp[cli]>=1.2.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",    "python-dotenv>=1.0.0",    "kubernetes>=29.0.0",
+    "gql[httpx]>=3.5.0",
+    "pyyaml>=6.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.3.0",
+]
+db = [
+    "psycopg[binary]>=3.1.12",
+    "elasticsearch>=8.12.0",
+    "couchbase==4.1.10",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/",
+    "apis/",
+    "tests/",
+    "README.md",
+    "pyproject.toml",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

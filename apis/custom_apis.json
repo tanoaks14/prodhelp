@@ -1,0 +1,411 @@
+{
+  "$schema": "./custom_apis_schema.json",
+  "version": "1.0",
+  "description": "Custom API definitions that become MCP tools",
+  "apis": [
+    {
+      "id": "github_issues",
+      "name": "GitHub Issues",
+      "description": "List issues from a GitHub repository",
+      "enabled": true,
+      "base_url": "https://api.github.com",
+      "auth": {
+        "type": "bearer",
+        "token_env": "GITHUB_TOKEN"
+      },
+      "endpoints": [
+        {
+          "id": "list_issues",
+          "name": "List Repository Issues",
+          "description": "Get issues from a GitHub repository",
+          "method": "GET",
+          "path": "/repos/{owner}/{repo}/issues",
+          "parameters": {
+            "path": {
+              "owner": {
+                "type": "string",
+                "required": true,
+                "description": "Repository owner"
+              },
+              "repo": {
+                "type": "string",
+                "required": true,
+                "description": "Repository name"
+              }
+            },
+            "query": {
+              "state": {
+                "type": "string",
+                "required": false,
+                "default": "open",
+                "enum": [
+                  "open",
+                  "closed",
+                  "all"
+                ],
+                "description": "Issue state filter"
+              },
+              "labels": {
+                "type": "string",
+                "required": false,
+                "description": "Comma-separated list of labels"
+              },
+              "per_page": {
+                "type": "integer",
+                "required": false,
+                "default": 30,
+                "description": "Results per page"
+              }
+            }
+          },
+          "headers": {
+            "Accept": "application/vnd.github.v3+json"
+          },
+          "sample_request": {
+            "owner": "microsoft",
+            "repo": "vscode",
+            "state": "open",
+            "per_page": 10
+          },
+          "sample_response": {
+            "status": 200,
+            "body": [
+              {
+                "id": 1,
+                "number": 123,
+                "title": "Sample Issue",
+                "state": "open",
+                "labels": [
+                  {
+                    "name": "bug"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pagerduty",
+      "name": "PagerDuty",
+      "description": "PagerDuty incident management",
+      "enabled": true,
+      "base_url": "https://api.pagerduty.com",
+      "auth": {
+        "type": "header",
+        "header_name": "Authorization",
+        "header_value_template": "Token token={PAGERDUTY_API_KEY}"
+      },
+      "endpoints": [
+        {
+          "id": "list_incidents",
+          "name": "List Incidents",
+          "description": "Get current PagerDuty incidents",
+          "method": "GET",
+          "path": "/incidents",
+          "parameters": {
+            "query": {
+              "statuses[]": {
+                "type": "array",
+                "required": false,
+                "default": [
+                  "triggered",
+                  "acknowledged"
+                ],
+                "description": "Filter by status"
+              },
+              "urgencies[]": {
+                "type": "array",
+                "required": false,
+                "description": "Filter by urgency (high, low)"
+              },
+              "limit": {
+                "type": "integer",
+                "required": false,
+                "default": 25,
+                "description": "Number of results"
+              }
+            }
+          },
+          "headers": {
+            "Accept": "application/vnd.pagerduty+json;version=2",
+            "Content-Type": "application/json"
+          },
+          "sample_request": {
+            "statuses[]": [
+              "triggered"
+            ],
+            "limit": 10
+          },
+          "sample_response": {
+            "status": 200,
+            "body": {
+              "incidents": [
+                {
+                  "id": "PT4KHLK",
+                  "incident_number": 1234,
+                  "title": "Server CPU High",
+                  "status": "triggered",
+                  "urgency": "high"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "get_incident",
+          "name": "Get Incident Details",
+          "description": "Get details of a specific incident",
+          "method": "GET",
+          "path": "/incidents/{id}",
+          "parameters": {
+            "path": {
+              "id": {
+                "type": "string",
+                "required": true,
+                "description": "Incident ID"
+              }
+            }
+          },
+          "headers": {
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "sample_request": {
+            "id": "PT4KHLK"
+          },
+          "sample_response": {
+            "status": 200,
+            "body": {
+              "incident": {
+                "id": "PT4KHLK",
+                "title": "Server CPU High",
+                "status": "triggered"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "datadog",
+      "name": "Datadog",
+      "description": "Datadog monitoring API",
+      "enabled": false,
+      "base_url": "https://api.datadoghq.com/api/v1",
+      "auth": {
+        "type": "headers",
+        "headers": {
+          "DD-API-KEY": "{DATADOG_API_KEY}",
+          "DD-APPLICATION-KEY": "{DATADOG_APP_KEY}"
+        }
+      },
+      "endpoints": [
+        {
+          "id": "query_metrics",
+          "name": "Query Metrics",
+          "description": "Query Datadog metrics",
+          "method": "GET",
+          "path": "/query",
+          "parameters": {
+            "query": {
+              "from": {
+                "type": "integer",
+                "required": true,
+                "description": "Start time (UNIX timestamp)"
+              },
+              "to": {
+                "type": "integer",
+                "required": true,
+                "description": "End time (UNIX timestamp)"
+              },
+              "query": {
+                "type": "string",
+                "required": true,
+                "description": "Datadog metric query"
+              }
+            }
+          },
+          "sample_request": {
+            "from": 1640000000,
+            "to": 1640003600,
+            "query": "avg:system.cpu.user{*}"
+          },
+          "sample_response": {
+            "status": 200,
+            "body": {
+              "series": [
+                {
+                  "metric": "system.cpu.user",
+                  "pointlist": [
+                    [
+                      1640000000,
+                      45.2
+                    ]
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "slack_webhook",
+      "name": "Slack Webhook",
+      "description": "Send messages to Slack",
+      "enabled": true,
+      "base_url": "{SLACK_WEBHOOK_URL}",
+      "auth": {
+        "type": "none"
+      },
+      "endpoints": [
+        {
+          "id": "send_message",
+          "name": "Send Slack Message",
+          "description": "Post a message to Slack channel",
+          "method": "POST",
+          "path": "",
+          "parameters": {
+            "body": {
+              "text": {
+                "type": "string",
+                "required": true,
+                "description": "Message text"
+              },
+              "channel": {
+                "type": "string",
+                "required": false,
+                "description": "Channel override"
+              },
+              "username": {
+                "type": "string",
+                "required": false,
+                "default": "ProdHelp Bot",
+                "description": "Bot username"
+              },
+              "icon_emoji": {
+                "type": "string",
+                "required": false,
+                "default": ":robot_face:",
+                "description": "Bot icon emoji"
+              }
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "sample_request": {
+            "text": "Alert: High CPU usage detected on prod-server-01",
+            "username": "ProdHelp Bot",
+            "icon_emoji": ":warning:"
+          },
+          "sample_response": {
+            "status": 200,
+            "body": "ok"
+          }
+        }
+      ]
+    },
+    {
+      "id": "custom_internal_api",
+      "name": "Internal Status API",
+      "description": "Example internal API - customize for your needs",
+      "enabled": false,
+      "base_url": "https://internal-api.yourcompany.com",
+      "auth": {
+        "type": "basic",
+        "username_env": "INTERNAL_API_USER",
+        "password_env": "INTERNAL_API_PASS"
+      },
+      "endpoints": [
+        {
+          "id": "get_service_status",
+          "name": "Get Service Status",
+          "description": "Check status of internal services",
+          "method": "GET",
+          "path": "/api/v1/services/{service_name}/status",
+          "parameters": {
+            "path": {
+              "service_name": {
+                "type": "string",
+                "required": true,
+                "description": "Name of the service"
+              }
+            },
+            "query": {
+              "include_metrics": {
+                "type": "boolean",
+                "required": false,
+                "default": false,
+                "description": "Include performance metrics"
+              }
+            }
+          },
+          "sample_request": {
+            "service_name": "payment-service",
+            "include_metrics": true
+          },
+          "sample_response": {
+            "status": 200,
+            "body": {
+              "service": "payment-service",
+              "status": "healthy",
+              "uptime": "99.9%",
+              "metrics": {
+                "requests_per_second": 150,
+                "avg_latency_ms": 45
+              }
+            }
+          }
+        },
+        {
+          "id": "trigger_health_check",
+          "name": "Trigger Health Check",
+          "description": "Manually trigger a health check",
+          "method": "POST",
+          "path": "/api/v1/services/{service_name}/health-check",
+          "parameters": {
+            "path": {
+              "service_name": {
+                "type": "string",
+                "required": true,
+                "description": "Name of the service"
+              }
+            },
+            "body": {
+              "deep_check": {
+                "type": "boolean",
+                "required": false,
+                "default": false,
+                "description": "Perform deep health check"
+              },
+              "notify_on_failure": {
+                "type": "boolean",
+                "required": false,
+                "default": true,
+                "description": "Send notification if check fails"
+              }
+            }
+          },
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "sample_request": {
+            "service_name": "payment-service",
+            "deep_check": true,
+            "notify_on_failure": true
+          },
+          "sample_response": {
+            "status": 200,
+            "body": {
+              "check_id": "chk_abc123",
+              "status": "running",
+              "estimated_completion": "2024-01-15T10:30:00Z"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
